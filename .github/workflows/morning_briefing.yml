@@ -68,3 +68,4 @@ jobs:
           echo "## Morning Briefing" >> $GITHUB_STEP_SUMMARY
           echo "**Status** : ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
           echo "**Heure**  : $(date +'%d/%m/%Y %H:%M') UTC" >> $GITHUB_STEP_SUMMARY
+"" 
