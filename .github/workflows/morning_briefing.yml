@@ -1,0 +1,70 @@
+name: 🌅 Morning Briefing
+
+on:
+  # Déclenchement automatique chaque matin à 7h00 heure Paris (= 6h00 UTC)
+  schedule:
+    - cron: "0 6 * * 1-5"   # Lundi–Vendredi
+    # - cron: "0 6 * * *"   # Tous les jours (décommenter si besoin)
+
+  # Déclenchement manuel depuis l'onglet Actions (pour tester)
+  workflow_dispatch:
+
+jobs:
+  briefing:
+    name: Générer et envoyer le briefing
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v4
+
+      - name: 🐍 Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: 📦 Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: 🌅 Lancer le briefing
+        env:
+          # Claude
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+          # Telegram
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID:   ${{ secrets.TELEGRAM_CHAT_ID }}
+
+          # Météo
+          OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+          WEATHER_CITY:        ${{ vars.WEATHER_CITY }}
+          WEATHER_UNITS:       metric
+
+          # Actualités
+          NEWS_API_KEY:      ${{ secrets.NEWS_API_KEY }}
+          NEWS_COUNTRY:      ${{ vars.NEWS_COUNTRY }}
+          NEWS_MAX_ARTICLES: "5"
+
+          # Transports
+          IDFM_API_KEY:      ${{ secrets.IDFM_API_KEY }}
+          SNCF_API_KEY:      ${{ secrets.SNCF_API_KEY }}
+          TRANSPORT_LINES:   ${{ vars.TRANSPORT_LINES }}
+
+          # Google Calendar
+          GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_CREDENTIALS_JSON }}
+          GOOGLE_CALENDAR_ID:      ${{ vars.GOOGLE_CALENDAR_ID }}
+
+          # Comportement
+          BRIEFING_LANGUAGE: français
+          TIMEZONE:          Europe/Paris
+
+        run: python -m src.main
+
+      - name: 📊 Résumé
+        if: always()
+        run: |
+          echo "## Morning Briefing" >> $GITHUB_STEP_SUMMARY
+          echo "**Status** : ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Heure**  : $(date +'%d/%m/%Y %H:%M') UTC" >> $GITHUB_STEP_SUMMARY
